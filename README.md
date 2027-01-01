@@ -7,6 +7,6 @@
 4. `Copy-Item .env.example .env`
 5. `flask --app run init-db`
 6. `python run.py`
-7. `winform/TechShopWinform/TechShopWinform.slnx` megnyitása, F5
+7. `winform/TechShopWinform.slnx` megnyitása, F5
 
 Swagger: http://localhost:3200/docs, token: `titok123`
