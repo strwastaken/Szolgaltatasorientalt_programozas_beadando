@@ -1,0 +1,102 @@
+openapi: 3.0.3
+info: {title: TechShop termék API, version: 1.0.0}
+servers:
+  - url: http://localhost:3200
+paths:
+  /auth:
+    get:
+      summary: Token ellenőrzése
+      security: [{bearerAuth: []}]
+      responses:
+        "200": {description: Érvényes token}
+        "401": {description: Hibás token}
+  /top10:
+    get:
+      summary: 10 legnépszerűbb termék
+      responses:
+        "200":
+          description: Top 10
+          content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Product"}}}}
+  /api/products:
+    get:
+      summary: Összes termék
+      responses:
+        "200":
+          description: Lista
+          content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Product"}}}}
+    post:
+      summary: Új termék
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/ProductInput"}}}
+      responses:
+        "201":
+          description: Létrehozva
+          content: {application/json: {schema: {$ref: "#/components/schemas/Product"}}}
+        "400":
+          description: Hibás adat
+        "401":
+          description: Hitelesítés szükséges
+  /api/products/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+    get:
+      summary: Egy termék
+      responses:
+        "200":
+          description: Termék
+          content: {application/json: {schema: {$ref: "#/components/schemas/Product"}}}
+        "404":
+          description: Nem található
+    put:
+      summary: Módosítás
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/ProductInput"}}}
+      responses:
+        "200":
+          description: Módosítva
+          content: {application/json: {schema: {$ref: "#/components/schemas/Product"}}}
+        "400":
+          description: Hibás adat
+        "401":
+          description: Hitelesítés szükséges
+        "404":
+          description: Nem található
+    delete:
+      summary: Törlés
+      security: [{bearerAuth: []}]
+      responses:
+        "204":
+          description: Törölve
+        "401":
+          description: Hitelesítés szükséges
+        "404":
+          description: Nem található
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  schemas:
+    ProductInput:
+      type: object
+      required: [name, category, brand, price, stock, rating, imageUrl]
+      properties:
+        name: {type: string, example: Fejhallgató}
+        description: {type: string, example: Zajszűrős Bluetooth fejhallgató.}
+        category: {type: string, example: Audio}
+        brand: {type: string, example: ExampleTech}
+        price: {type: integer, example: 34990}
+        currency: {type: string, example: HUF}
+        stock: {type: integer, example: 24}
+        rating: {type: number, example: 4.7}
+        createdAt: {type: string, format: date, example: "2026-08-20"}
+        imageUrl: {type: string, example: "https://example.com/images/headphones.jpg"}
+    Product:
+      allOf:
+        - {$ref: "#/components/schemas/ProductInput"}
+        - type: object
+          properties:
+            id: {type: integer, example: 1}
+            sold: {type: integer, description: Csak a /top10 válaszban}
